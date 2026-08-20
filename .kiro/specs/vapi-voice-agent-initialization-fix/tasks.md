@@ -1,0 +1,85 @@
+# Implementation Plan
+
+- [x] 1. Write bug condition exploration test
+  - **Property 1: Bug Condition** - Vapi SDK Initialization Failure
+  - **CRITICAL**: This test MUST FAIL on unfixed code - failure confirms the bug exists
+  - **DO NOT attempt to fix the test or the code when it fails**
+  - **NOTE**: This test encodes the expected behavior - it will validate the fix when it passes after implementation
+  - **GOAL**: Surface counterexamples that demonstrate the bug exists
+  - **Scoped PBT Approach**: Test the concrete failing case - calling start() with incorrect API signature and without audio initialization delay
+  - Test that vapiRef.current.start() with incorrect parameters (null, null, null, VAPI_WORKFLOW_ID) fails with "Meeting has ended" error
+  - Test that calling start() immediately after MediaRecorder.start() fails with "WASM_OR_WORKER_NOT_READY" error
+  - Test that multiple fallback attempts (3 different signatures) all fail to establish connection
+  - Run test on UNFIXED code (InterviewSession.jsx startCall function lines ~380-420)
+  - **EXPECTED OUTCOME**: Test FAILS (this is correct - it proves the bug exists)
+  - Document counterexamples found:
+    - Example 1: start(null, null, null, VAPI_WORKFLOW_ID) throws "Meeting ended in error: Meeting has ended"
+    - Example 2: Immediate start after MediaRecorder throws "WASM_OR_WORKER_NOT_READY"
+    - Example 3: All three fallback signatures fail to connect
+  - Mark task complete when test is written, run, and failure is documented
+  - _Requirements: 1.1, 1.2, 1.3, 1.4_
+
+- [ ] 2. Write preservation property tests (BEFORE implementing fix)
+  - **Property 2: Preservation** - Non-Start Method Behavior
+  - **IMPORTANT**: Follow observation-first methodology
+  - Observe behavior on UNFIXED code for non-buggy inputs (SDK events, MediaRecorder, error handling)
+  - Write property-based tests capturing observed behavior patterns from Preservation Requirements
+  - Property-based testing generates many test cases for stronger guarantees
+  - Test 1: Observe that Vapi SDK event listeners (call-start, call-end, error, speech-start, speech-end, message) fire correctly on unfixed code
+  - Test 2: Observe that MediaRecorder starts, collects audio chunks, and stops correctly on unfixed code
+  - Test 3: Observe that vapiError state updates and error overlay displays correctly on unfixed code
+  - Test 4: Observe that setMuted() and stop() methods work correctly on unfixed code
+  - Test 5: Observe that call status transitions (idle → connecting → active → ended) work correctly for non-start scenarios
+  - Run tests on UNFIXED code
+  - **EXPECTED OUTCOME**: Tests PASS (this confirms baseline behavior to preserve)
+  - Mark task complete when tests are written, run, and passing on unfixed code
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
+
+- [ ] 3. Fix for Vapi voice agent initialization failure
+
+  - [x] 3.1 Implement the fix in InterviewSession.jsx startCall function
+    - Replace multiple fallback attempts with correct single API call: `vapiRef.current.start({ workflowId: VAPI_WORKFLOW_ID })`
+    - Remove nested try-catch blocks attempting three different signatures
+    - Add 500ms delay after MediaRecorder.start() to allow Krisp processor initialization: `await new Promise(resolve => setTimeout(resolve, 500))`
+    - Implement retry logic with MAX_RETRIES = 1 for transient WASM_OR_WORKER_NOT_READY errors
+    - Add specific error handling for WASM_OR_WORKER_NOT_READY: "Audio processor not ready. Please try again."
+    - Add specific error handling for "Meeting has ended": "Call initialization failed. Please check your connection."
+    - Ensure MediaRecorder cleanup occurs when Vapi start fails
+    - _Bug_Condition: isBugCondition(input) where input.vapiInstance.start called with incorrect parameters OR input.mediaRecorderState === 'recording' AND krispProcessorNotReady_
+    - _Expected_Behavior: vapiRef.current.start({ workflowId: VAPI_WORKFLOW_ID }) successfully initializes without errors, call status transitions to "active", no console errors_
+    - _Preservation: SDK event listeners, MediaRecorder functionality, error display, call status transitions, mute/stop methods remain unchanged_
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
+
+  - [ ] 3.2 Verify bug condition exploration test now passes
+    - **Property 1: Expected Behavior** - Vapi SDK Successful Initialization
+    - **IMPORTANT**: Re-run the SAME test from task 1 - do NOT write a new test
+    - The test from task 1 encodes the expected behavior
+    - When this test passes, it confirms the expected behavior is satisfied
+    - Run bug condition exploration test from step 1
+    - Verify that start({ workflowId: VAPI_WORKFLOW_ID }) succeeds without errors
+    - Verify that call status transitions to "active"
+    - Verify that no "Meeting has ended" or "WASM_OR_WORKER_NOT_READY" errors occur
+    - **EXPECTED OUTCOME**: Test PASSES (confirms bug is fixed)
+    - _Requirements: 2.1, 2.2, 2.3, 2.4_
+
+  - [ ] 3.3 Verify preservation tests still pass
+    - **Property 2: Preservation** - Non-Start Method Behavior
+    - **IMPORTANT**: Re-run the SAME tests from task 2 - do NOT write new tests
+    - Run preservation property tests from step 2
+    - Verify SDK event listeners still fire correctly (call-start, call-end, error, speech-start, speech-end, message)
+    - Verify MediaRecorder still records audio correctly
+    - Verify error display still works correctly
+    - Verify setMuted() and stop() methods still work correctly
+    - Verify call status transitions still work correctly for non-start scenarios
+    - **EXPECTED OUTCOME**: Tests PASS (confirms no regressions)
+    - Confirm all tests still pass after fix (no regressions)
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
+
+- [ ] 4. Checkpoint - Ensure all tests pass
+  - Run all tests (exploration test from task 1 + preservation tests from task 2)
+  - Verify bug condition test passes (confirms fix works)
+  - Verify preservation tests pass (confirms no regressions)
+  - Manually test the interview flow: click Start Interview → verify call connects → verify transcript appears → click End Interview
+  - Test retry flow: simulate WASM_OR_WORKER_NOT_READY error → verify automatic retry → verify call succeeds
+  - Test error recovery: simulate failure → verify error message → click Start Interview again → verify call succeeds
+  - Ensure all tests pass, ask the user if questions arise

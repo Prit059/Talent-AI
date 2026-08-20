@@ -1,0 +1,112 @@
+[
+  {
+    "timestamp": 1.983058,
+    "confidence": 47,
+    "engagement": 60,
+    "eye_ratio": 0.2515867950585742,
+    "mouth_ratio": 0.14135650920650925,
+    "head_pose": 1.0,
+    "blink_rate": 0.0,
+    "frame": 2
+  },
+  {
+    "timestamp": 12.011293,
+    "confidence": 64,
+    "engagement": 69,
+    "eye_ratio": 0.4103617214849239,
+    "mouth_ratio": 0.02924584565220944,
+    "head_pose": 1.0,
+    "blink_rate": 2.5531914893617023,
+    "frame": 47
+  },
+  {
+    "timestamp": 22.060548,
+    "confidence": 40,
+    "engagement": 69,
+    "eye_ratio": 0.14665234527156937,
+    "mouth_ratio": 0.26417174373887764,
+    "head_pose": 1.0,
+    "blink_rate": 3.265306122448979,
+    "frame": 147
+  },
+  {
+    "timestamp": 32.088115,
+    "confidence": 41,
+    "engagement": 69,
+    "eye_ratio": 0.40901006269822193,
+    "mouth_ratio": 1.0,
+    "head_pose": 0.7784178445244528,
+    "blink_rate": 2.5441696113074204,
+    "frame": 283
+  },
+  {
+    "timestamp": 42.091551,
+    "confidence": 48,
+    "engagement": 69,
+    "eye_ratio": 0.29675528267817597,
+    "mouth_ratio": 0.3331861589826411,
+    "head_pose": 1.0,
+    "blink_rate": 2.391304347826087,
+    "frame": 414
+  },
+  {
+    "timestamp": 52.119908,
+    "confidence": 44,
+    "engagement": 66,
+    "eye_ratio": 0.2410049704825838,
+    "mouth_ratio": 0.11894019704521638,
+    "head_pose": 1.0,
+    "blink_rate": 2.0955882352941178,
+    "frame": 544
+  },
+  {
+    "timestamp": 62.132758,
+    "confidence": 41,
+    "engagement": 69,
+    "eye_ratio": 0.21576044987883758,
+    "mouth_ratio": 0.30048771125626844,
+    "head_pose": 1.0,
+    "blink_rate": 1.9111111111111112,
+    "frame": 675
+  },
+  {
+    "timestamp": 72.146533,
+    "confidence": 46,
+    "engagement": 59,
+    "eye_ratio": 0.26113175879795847,
+    "mouth_ratio": 0.12195067129108128,
+    "head_pose": 1.0,
+    "blink_rate": 1.7385943279901355,
+    "frame": 811
+  },
+  {
+    "timestamp": 82.168056,
+    "confidence": 56,
+    "engagement": 52,
+    "eye_ratio": 0.3368784825683563,
+    "mouth_ratio": 0.07703845716984133,
+    "head_pose": 1.0,
+    "blink_rate": 1.53125,
+    "frame": 960
+  },
+  {
+    "timestamp": 92.186111,
+    "confidence": 38,
+    "engagement": 69,
+    "eye_ratio": 0.1910274422415097,
+    "mouth_ratio": 0.22106295198355674,
+    "head_pose": 1.0,
+    "blink_rate": 1.5384615384615385,
+    "frame": 1092
+  },
+  {
+    "timestamp": 102.24309,
+    "confidence": 41,
+    "engagement": 69,
+    "eye_ratio": 0.20783717998879703,
+    "mouth_ratio": 0.2415116304929885,
+    "head_pose": 1.0,
+    "blink_rate": 1.5036976170912077,
+    "frame": 1217
+  }
+]
